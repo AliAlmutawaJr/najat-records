@@ -28,6 +28,7 @@ h1{font-size:22px;font-weight:600;margin:0}
 .drop.hot{border-color:var(--ac);background:var(--acs)}
 .slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:start}
 .slot{display:flex;gap:14px;background:var(--bg);border-radius:10px;padding:18px}.slot .num{flex:none;width:30px;height:30px;border-radius:15px;background:var(--soft);color:var(--mute);display:grid;place-items:center;font-weight:600;font-size:14px}
+.slot.main{grid-column:1/-1}.badge{font-size:11px;font-weight:500;padding:1px 8px;border-radius:9px;background:var(--soft);color:var(--mute);margin-inline-start:4px}.badge.need{background:var(--acs);color:var(--ac)}
 .slot.done .num{background:var(--acs);color:var(--ac)}.slot b{color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px}
 .res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;align-items:center}
@@ -165,6 +166,28 @@ ar:{title:'الحضور والانصراف',lang:'English',upload:'رفع الم
  rules:['الدوام من 08:00 إلى 14:30، من الأحد إلى الخميس. الجمعة والسبت عطلة أسبوعية.','يُحتسب الوقت داخل ساعات الدوام فقط، ولا يُضاف الحضور المبكر أو البقاء بعد الدوام.','فترة سماح 15 دقيقة: الدخول حتى 08:15 لا يعد تأخيراً، وبعدها يُحتسب التأخير من 08:15، فالدخول 08:16 تأخير دقيقة واحدة.','يُسمح بالخروج والعودة خلال 30 دقيقة. إذا تجاوزت الفترة ذلك لا تُحتسب الفترة كاملة.','دخولان متتاليان: تُعتمد البصمة الثانية. خروجان متتاليان: تُعتمد البصمة الأولى.','بصمة دخول بدون خروج في نفس اليوم (أو خروج بدون دخول) تُحتسب غياباً: «غياب · بصمة ناقصة» دون احتساب ساعات.','نسبة الالتزام = الوقت المحتسب ÷ (أيام العمل × ساعات الدوام). تُميَّز النسب الأقل من 80%.','أيام الإجازة من ملف الإجازات، وتتم المطابقة برقم الموظف (عند توافق الاسم) أو بالاسم. لا تُحتسب ضمن الأيام المطلوبة، وتُميَّز البصمة أثناء الإجازة.','الفترة الافتراضية هي الأشهر الكاملة في التقرير. عند وجود 3 موظفين أو أكثر، تُعد أيام العمل التي لا توجد بها أي بصمة عطلاً.'],
  pdfGen:'تاريخ الإنشاء',pdfPage:(a,b)=>'صفحة '+a+' من '+b,pdfDaily:'التفاصيل اليومية',pdfTeam:'ملخص الحضور',
  days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],loc:'ar-EG-u-nu-latn'}};
+Object.assign(TXT.en,{
+ slotR:'Permissions report',slotRs:'Short permissions with date, from and to times (.xlsx, .xlsb)',req:'Required',opt:'Optional',
+ showRep:'Show report',optHint:'Only the prints report is required. Vacations and permissions are optional, and make the results more accurate.',
+ nPermRec:n=>n+(n===1?' permission':' permissions'),
+ filesLine:(p,v,vr,r,rr,m,g)=>p+' prints · '+(v?v+' vacation ('+vr+' records)':'no vacation file')+' · '+(r?r+' permissions ('+rr+' records)':'no permissions file')+(g?' · '+m+' of '+g+' people matched':''),
+ hr:'Vacations & permissions',noHr:'No record',recs2:(v,r)=>[v?v+' leave':'',r?r+' permissions':''].filter(Boolean).join(', '),
+ rExc:'Excused by permission',cExc:'Excused',inclExc:(a,n)=>'Includes '+a+' excused by '+n+' permission'+(n>1?'s':'')+'.',
+ nPerm:(n,h)=>'Permissions: '+n+', '+h+' excused.',nPermPart:d=>'Permission did not cover all of the lost time: '+d+'.',nRescue:d=>'Missing Out taken from a permission running to the end of the shift: '+d+'.',
+ nPermAbs:d=>'Permission on a day with no punches (still absent): '+d+'.',nNoPerm:'No permissions file loaded. Lateness and early leave may include approved permissions.'});
+Object.assign(TXT.en.tg,{perm:'Permission '});Object.assign(TXT.en.role,{permOut:'out taken from permission',permIn:'in taken from permission'});
+TXT.en.rules.splice(5,0,'Permissions (optional file) excuse the time they cover: lateness, early leave or a long break inside a permission is not deducted. A permission that runs to the end of the shift also stands in for a missing Out. Times like 01:38 are read as 13:38.');
+Object.assign(TXT.ar,{
+ slotR:'تقرير الاستئذانات',slotRs:'الاستئذانات بالتاريخ ووقت البداية والنهاية ‏(.xlsx، .xlsb)',req:'مطلوب',opt:'اختياري',
+ showRep:'عرض التقرير',optHint:'تقرير البصمات فقط مطلوب. ملفا الإجازات والاستئذانات اختياريان، ويجعلان النتائج أدق.',
+ nPermRec:n=>'الاستئذانات: '+n,
+ filesLine:(p,v,vr,r,rr,m,g)=>'بصمات: '+p+' · '+(v?'إجازات: '+v+' ('+vr+' سجل)':'لا يوجد ملف إجازات')+' · '+(r?'استئذانات: '+r+' ('+rr+' سجل)':'لا يوجد ملف استئذانات')+(g?' · تمت مطابقة '+m+' من '+g:''),
+ hr:'الإجازات والاستئذانات',noHr:'بدون سجل',recs2:(v,r)=>[v?'إجازات: '+v:'',r?'استئذانات: '+r:''].filter(Boolean).join('، '),
+ rExc:'المعفى بالاستئذان',cExc:'المعفى',inclExc:(a,n)=>'يشمل '+a+' معفاة بموجب '+n+' استئذان.',
+ nPerm:(n,h)=>'الاستئذانات: '+n+'، والوقت المعفى '+h+'.',nPermPart:d=>'الاستئذان لم يغطِّ كامل الوقت الضائع: '+d+'.',nRescue:d=>'اعتماد بداية الاستئذان كبصمة خروج لعدم وجود بصمة خروج: '+d+'.',
+ nPermAbs:d=>'استئذان في يوم بدون بصمات (يبقى غياباً): '+d+'.',nNoPerm:'لم يتم رفع ملف الاستئذانات، وقد يشمل التأخير والخروج المبكر استئذانات معتمدة.'});
+Object.assign(TXT.ar.tg,{perm:'استئذان '});Object.assign(TXT.ar.role,{permOut:'خروج من الاستئذان',permIn:'دخول من الاستئذان'});
+TXT.ar.rules.splice(5,0,'الاستئذانات (ملف اختياري) تعفي الوقت الذي تغطيه: لا يُخصم التأخير أو الخروج المبكر أو الانقطاع الواقع ضمن فترة الاستئذان. الاستئذان الممتد حتى نهاية الدوام يُعتمد بدلاً من بصمة الخروج الناقصة. الأوقات مثل 01:38 تُقرأ 13:38.');
 let lang='en';try{lang=localStorage.getItem('att-lang')||'en'}catch(e){}
 const L=()=>TXT[lang];
 
@@ -174,7 +197,7 @@ const weekend=new Set([5,6]);
 let shiftAll={start:'08:00',end:'14:30'};
 let emps=new Map(),cache=new Map(),cur=null,openDay=null,q='',sort={k:'pct',d:1},shown=PAGE,msgs=[],filt='all';
 let period={from:'',to:''},off=new Map(),dl=null,ready=false;
-let vac=[],vacSeen=new Set(),groups=new Map(),links=new Map(),loaded={p:[],v:[]};
+let vac=[],vacSeen=new Set(),perm=[],permSeen=new Set(),groups=new Map(),links=new Map(),loaded={p:[],v:[],r:[]};
 const files_has=(k,n)=>loaded[k].includes(n);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -272,9 +295,36 @@ function ingestVac(rows,hi,fname){
   }
   return n;
 }
+const permHead=rows=>rows.slice(0,15).findIndex(r=>{if(!r)return false;const h=r.map(c=>String(c??'').trim());return h.some(c=>/^(تاريخ|التاريخ|date)$/i.test(c))&&h.some(c=>/^(من|from|من الساعة|start time)$/i.test(c))&&h.some(c=>/^(الى|إلى|الي|to|الى الساعة|إلى الساعة|end time)$/i.test(c))});
+function parseClock(v){
+  if(v==null||v==='')return null;let s;
+  if(typeof v==='number'){s=Math.round((v%1)*86400)}
+  else{const m=String(v).trim().match(/(\d{1,2})[:.](\d{2})(?::(\d{2}))?\s*(am|pm|ص|م)?/i);if(!m)return null;
+    let h=+m[1];const ap=(m[4]||'').toLowerCase();
+    if(ap==='pm'||ap==='م'){if(h<12)h+=12}else if(ap==='am'||ap==='ص'){if(h===12)h=0}
+    else if(h<6)h+=12;
+    return h*3600+(+m[2])*60+(+(m[3]||0))}
+  if(s<6*3600)s+=12*3600;return s;
+}
+function ingestPerm(rows,hi,fname){
+  const h=rows[hi].map(c=>String(c??'').trim()),f=re=>h.findIndex(c=>re.test(c));
+  const ii=f(/رقم\s*الموظف|employee\s*(id|no|number|code)|emp\.?\s*(id|no)|الرقم\s*الوظيفي/i),ni=f(/اسم\s*الموظف|^الموظف$|employee\s*name|^employee$|^name$|^الاسم$/i);
+  const di=f(/^(تاريخ|التاريخ|date)$/i),fi=f(/^(من|from|من الساعة|start time)$/i),ti=f(/^(الى|إلى|الي|to|الى الساعة|إلى الساعة|end time)$/i);
+  const yi=f(/المغادرة|نوع|^type$|permission/i),oi=f(/ملاحظات|^notes?$|reason|السبب/i),mi=f(/الدقائق|minutes/i);
+  for(const r of rows.slice(hi+1)){
+    if(!r)continue;const date=parseDay(r[di]);if(!date)continue;
+    const from=parseClock(r[fi]);let to=parseClock(r[ti]);const mins=mi>=0?+r[mi]:NaN;
+    if(from==null)continue;if((to==null||to<=from)&&mins>0)to=from+mins*60;if(to==null||to<=from)continue;
+    const id=ii>=0&&r[ii]!=null&&/\d/.test(String(r[ii]))?String(+String(r[ii]).match(/\d+/)[0]):'';
+    const name=ni>=0?String(r[ni]??'').trim():'';if(!id&&!name)continue;
+    const key=(id||normName(name))+'|'+date+'|'+from+'|'+to;if(permSeen.has(key))continue;permSeen.add(key);
+    perm.push({id,name,date,from,to,type:yi>=0?String(r[yi]??'').trim():'',note:oi>=0?String(r[oi]??'').trim():''});
+  }
+}
 function matchVac(){
   groups=new Map();
-  for(const v of vac){const k=v.id||'n:'+normName(v.name);let g=groups.get(k);if(!g)groups.set(k,g={key:k,id:v.id,name:v.name,recs:[],used:false});g.recs.push(v)}
+  const grp=v=>{const k=v.id||'n:'+normName(v.name);let g=groups.get(k);if(!g)groups.set(k,g={key:k,id:v.id,name:v.name,recs:[],perms:[],used:false});if(!g.name&&v.name)g.name=v.name;return g};
+  for(const v of vac)grp(v).recs.push(v);for(const p of perm)grp(p).perms.push(p);
   const findByName=n=>{let best=null,score=0,tie=false;for(const g of groups.values()){const f=nameFit(n,g.name);if(f>score){best=g;score=f;tie=false}else if(f&&f===score)tie=true}return score&&!tie&&toks(n).length>1?best:null};
   const claimed=new Set([...links.values()].filter(Boolean));
   for(const e of emps.values()){
@@ -284,8 +334,9 @@ function matchVac(){
       g=id&&groups.get(id);if(g&&g.name&&nm&&!nameFit(nm,g.name))g=null;
       g=g||findByName(nm);if(g&&claimed.has(g.key))g=null;
       if(g){e.vhow=g.id&&g.id===id?'ID':'name'}}
-    e.vg=g;e.vdays=new Map();if(l!==undefined)e.vhow='manual';
-    if(g){g.used=true;for(const v of g.recs)eachDay(v.from,v.to,k=>{if(!e.vdays.has(k))e.vdays.set(k,v.type)})}
+    e.vg=g;e.vdays=new Map();e.perms=new Map();if(l!==undefined)e.vhow='manual';
+    if(g){g.used=true;for(const v of g.recs)eachDay(v.from,v.to,k=>{if(!e.vdays.has(k))e.vdays.set(k,v.type)});
+      for(const p of g.perms){const a=e.perms.get(p.date)||[];a.push(p);e.perms.set(p.date,a)}}
   }
   cache.clear();
 }
@@ -296,13 +347,13 @@ async function readFiles(files){
     const f=files[i];$('app').innerHTML='<div class="busy">'+esc(L().reading(f.name,i+1,files.length))+'</div>';await tick();
     try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array',dense:true});
       let kind='p';
-      for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});const vh=vacHead(rows);
-        if(vh>=0){kind='v';ingestVac(rows,vh,f.name)}else ingest(rows,f.name);await tick()}
+      for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});const ph=permHead(rows),vh=ph>=0?-1:vacHead(rows);
+        if(ph>=0){kind='r';ingestPerm(rows,ph,f.name)}else if(vh>=0){kind='v';ingestVac(rows,vh,f.name)}else ingest(rows,f.name);await tick()}
       if(!files_has(kind,f.name))loaded[kind].push(f.name)}
     catch(e){msgs.push(L().cantRead(f.name))}
   }
   matchVac();
-  if(!emps.size){if(!loaded.v.length&&!msgs.length)msgs.push(L().noPunch);render();return}
+  if(!emps.size){if(!loaded.v.length&&!loaded.r.length&&!msgs.length)msgs.push(L().noPunch);render();return}
   if(emps.size&&nBefore===seen.size){autoOff();cache.clear();render();return}
   $('app').innerHTML='<div class="busy">'+L().analysing+'</div>';await tick();
   finishLoad();
@@ -328,7 +379,7 @@ function analyze(e){
   if(cache.has(e.name))return cache.get(e.name);
   const c=e.cfg,S=toS(c.start),E=toS(c.end),shift=E-S;
   const byDay={};for(const p of e.punches)(byDay[dkey(p.t)]||(byDay[dkey(p.t)]=[])).push({...p,role:null});
-  const list=[],T={counted:0,expDays:0,present:0,absent:0,missing:0,late:0,lateS:0,early:0,earlyS:0,brk:0,brkS:0,leave:0,onLeave:0};
+  const list=[],T={exc:0,permN:0,counted:0,expDays:0,present:0,absent:0,missing:0,late:0,lateS:0,early:0,earlyS:0,brk:0,brkS:0,leave:0,onLeave:0};
   if(period.from&&period.to)eachDay(period.from,period.to,(k,dow)=>{
     const t0=new Date(k+'T00:00').getTime(),raw=byDay[k]||[],has=raw.length>0;
     const we=weekend.has(dow),hol=off.has(k),vl=e.vdays?e.vdays.get(k):undefined,lv=e.leave.has(k)||vl!==undefined,dayoff=we||hol||lv;
@@ -340,6 +391,16 @@ function analyze(e){
         else{p.role=rescan?['repeat']:['dOut'];if(!rescan)dOut=true}
         continue}
       ev.push({dir:p.dir,t:p.t,src:p})}
+    // permissions: merged intervals for the day; a permission to the end of the shift stands in for a missing Out
+    const P=((e.perms&&e.perms.get(k))||[]).slice().sort((a,b)=>a.from-b.from);let rescued=false;
+    if(ev.length&&P.length){
+      const le=ev[ev.length-1];
+      if(le.dir==='in'){const p=P.find(p=>p.to>=E-GRACE&&p.from>=fs(le.t));if(p){const s={t:t0+p.from*1000,dir:'out',role:['permOut'],syn:true};raw.push(s);ev.push({dir:'out',t:s.t,src:s});rescued=true}}
+      if(ev[0].dir==='out'){const p=P.find(p=>p.from<=S+GRACE&&p.to<=fs(ev[0].t));if(p){const s={t:t0+p.to*1000,dir:'in',role:['permIn'],syn:true};raw.unshift(s);ev.unshift({dir:'in',t:s.t,src:s});rescued=true}}
+    }
+    const PM_=[];for(const p of P){const l=PM_[PM_.length-1];if(l&&p.from<=l[1])l[1]=Math.max(l[1],p.to);else PM_.push([p.from,p.to])}
+    const cover=(a,b)=>{let s=0;for(const[x,y]of PM_){const lo=Math.max(a,x),hi=Math.min(b,y);if(hi>lo)s+=hi-lo}return s};
+    let excS=0,partial=false;
     let worked=0,first=null,last=null,missing=false,lateS=0,earlyS=0,brkS=0;
     if(ev.length){
       // rule 7: every In needs an Out the same day, and every Out an In
@@ -353,43 +414,48 @@ function analyze(e){
         const blocks=[[...segs[0]]];
         for(let i=1;i<segs.length;i++){const g=segs[i][0]-blocks[blocks.length-1][1];
           if(g<=BREAK){blocks[blocks.length-1][1]=segs[i][1];ev[i*2].src.role=['back',g]}
-          else{const a=Math.max(blocks[blocks.length-1][1],S),b=Math.min(segs[i][0],E);if(b>a)brkS+=b-a;blocks.push([...segs[i]]);ev[i*2].src.role=['backLong',g]}}
+          else{const a=Math.max(blocks[blocks.length-1][1],S),b=Math.min(segs[i][0],E);if(b>a){const c=cover(a,b);brkS+=b-a-c;excS+=c;if(c&&b-a-c>0)partial=true}blocks.push([...segs[i]]);ev[i*2].src.role=['backLong',g]}}
         // rule 3: 15 min grace, lateness counted from the end of the grace period
         lateS=Math.max(0,first-(S+GRACE));blocks[0][0]=first<=S+GRACE?Math.min(first,S):first-GRACE;
+        if(lateS){const c=cover(S+GRACE,Math.min(first,E));lateS-=c;excS+=c;if(c&&lateS>0)partial=true}
         earlyS=Math.max(0,E-Math.max(last,S));
+        if(earlyS){const c=cover(Math.max(last,S),E);earlyS-=c;excS+=c;if(c&&earlyS>0)partial=true}
         // rule 2: only time inside the shift counts
         for(const[a,b]of blocks){const x=Math.max(a,S),y=Math.min(b,E);if(y>x)worked+=y-x}
       }
     }
     const tags=[];
     if(!dayoff){T.expDays++;
-      if(missing){tags.push(['missing']);T.missing++;T.absent++;worked=0}
+      if(missing){tags.push(['missing']);T.missing++;T.absent++;worked=0;excS=0}
       else if(!has){tags.push(['absent']);T.absent++}
-      else{T.present++;T.counted+=worked;
+      else{T.present++;T.counted+=worked;T.exc+=excS;
         if(lateS){tags.push(['late',lateS]);T.late++;T.lateS+=lateS}
         if(earlyS){tags.push(['early',earlyS]);T.early++;T.earlyS+=earlyS}
         if(brkS){tags.push(['brk',brkS]);T.brk++;T.brkS+=brkS}}
-    }else worked=0;
+    }else{worked=0;excS=0}
+    if(!dayoff)T.permN+=P.length;for(const p of P)tags.push(['perm',p.from,p.to]);
     if(dIn)tags.push(['dblIn']);if(dOut)tags.push(['dblOut']);
     if(we&&!has)return;
     if(we)tags.push(['weekend']);else if(lv){tags.push(['leave',vl||'']);T.leave++}else if(hol)tags.push(['dayoff']);
     if(vl!==undefined&&has&&!we){tags.unshift(['onLeave']);T.onLeave++}
-    list.push({t:t0,k,mk:k.slice(0,7),dow,we,hol,lv,vl,dayoff,has,missing,worked,first,last,tags,raw,lateS,earlyS,brkS,dIn,dOut,exp:!dayoff});
+    raw.sort((a,b)=>a.t-b.t);
+    list.push({t:t0,k,mk:k.slice(0,7),dow,we,hol,lv,vl,dayoff,has,missing,worked,first,last,tags,raw,excS,permN:P.length,rescued,partial,lateS,earlyS,brkS,dIn,dOut,exp:!dayoff});
   });
-  T.expected=T.expDays*shift;T.pct=T.expected?T.counted/T.expected:NaN;
+  T.expected=T.expDays*shift;T.pct=T.expected?(T.counted+T.exc)/T.expected:NaN;
   const r={list,T,shift};cache.set(e.name,r);return r;
 }
 const BADT=new Set(['absent','missing','late','early','brk','dblIn','dblOut','onLeave']);
 const iso=s=>'\u2068'+s+'\u2069';
-const tagTxt=g=>{const T=L().tg;if(g[0]==='leave')return T.leave+(g[1]?' · '+iso(g[1]):'');return T[g[0]]+(['late','early','brk'].includes(g[0])?short(g[1]):'')};
+const tagTxt=g=>{const T=L().tg;if(g[0]==='perm')return T.perm+clock(g[1])+'–'+clock(g[2]);if(g[0]==='leave')return T.leave+(g[1]?' · '+iso(g[1]):'');return T[g[0]]+(['late','early','brk'].includes(g[0])?short(g[1]):'')};
 const roleTxt=r=>{if(!r)return'';const R=L().role,f=R[r[0]];return typeof f==='function'?f(short(r[1])):f};
 
 function months(list,shift){
   const M=new Map();
-  for(const d of list){let m=M.get(d.mk);if(!m)M.set(d.mk,m={mk:d.mk,wd:0,pres:0,abs:0,miss:0,cnt:0,late:0,early:0,brk:0,leave:0,onLeave:0});
-    if(d.exp){m.wd++;if(d.missing){m.miss++}else if(!d.has){m.abs++}else{m.pres++;m.cnt+=d.worked;m.late+=d.lateS;m.early+=d.earlyS;m.brk+=d.brkS}}
-    else if(d.lv&&!d.we){m.leave++;if(d.vl!==undefined&&d.has)m.onLeave++}}
-  const arr=[...M.values()];for(const m of arr){m.req=m.wd*shift;m.def=m.req-m.cnt;m.pct=m.req?m.cnt/m.req:NaN;m.absH=(m.abs+m.miss)*shift}
+  for(const d of list){let m=M.get(d.mk);if(!m)M.set(d.mk,m={mk:d.mk,exc:0,perm:0,wd:0,pres:0,abs:0,miss:0,cnt:0,late:0,early:0,brk:0,leave:0,onLeave:0});
+    if(d.exp){m.wd++;if(d.missing){m.miss++}else if(!d.has){m.abs++}else{m.pres++;m.cnt+=d.worked;m.exc+=d.excS;m.late+=d.lateS;m.early+=d.earlyS;m.brk+=d.brkS}}
+    if(d.exp)m.perm+=d.permN;
+    if(!d.exp&&d.lv&&!d.we){m.leave++;if(d.vl!==undefined&&d.has)m.onLeave++}}
+  const arr=[...M.values()];for(const m of arr){m.req=m.wd*shift;m.def=m.req-m.cnt-m.exc;m.pct=m.req?(m.cnt+m.exc)/m.req:NaN;m.absH=(m.abs+m.miss)*shift}
   return arr;
 }
 function notes(e,a){
@@ -401,7 +467,11 @@ function notes(e,a){
   if(dIn.length)N.push(T.nDblIn(listD(dIn)));if(dOut.length)N.push(T.nDblOut(listD(dOut)));
   if(none.length)N.push(T.nNone(listD(none)));if(miss.length)N.push(T.nMissing(listD(miss)));
   N.push(brk.length?T.nBrk(listD(brk)):T.nNoBrk);if(onl.length)N.push(T.nOnLeave(listD(onl)));
-  if(e.vg)N.push(T.nVac(e.vg.recs.map(v=>iso(v.type)+' '+fdate(v.from)+' – '+fdate(v.to)).join(lang==='ar'?'، ':', ')));else if(!loaded.v.length)N.push(T.nNoVac);
+  const pp=pick(d=>d.exp&&d.partial&&!d.missing),pr=pick(d=>d.rescued),pa=pick(d=>d.exp&&d.permN&&!d.has);
+  if(a.T.permN)N.push(T.nPerm(a.T.permN,hms(a.T.exc)));if(pr.length)N.push(T.nRescue(listD(pr)));if(pp.length)N.push(T.nPermPart(listD(pp)));if(pa.length)N.push(T.nPermAbs(listD(pa)));
+  if(!loaded.r.length)N.push(T.nNoPerm);
+  if(e.vg&&e.vg.recs.length){const by=new Map();for(const d of list)if(d.vl!==undefined&&!d.we)by.set(d.vl,(by.get(d.vl)||0)+1);
+    if(by.size)N.push(T.nVac([...by].map(([k,n])=>iso(k)+': '+T.nDays(n).replace(/^في /,'')).join(lang==='ar'?'، ':', ')))}else if(!loaded.v.length)N.push(T.nNoVac);
   return N;
 }
 
@@ -411,17 +481,17 @@ function render(){
   const T=L();
   $('clr').hidden=!emps.size&&!vac.length;const showEx=ready&&emps.size>0;$('exp').hidden=!showEx;$('pdf').hidden=!showEx;
   const m=msgs.map(x=>'<div class="msg">'+esc(x)+'</div>').join('');
-  if(loaded.p.length&&loaded.v.length&&emps.size)ready=true;
+  if(loaded.p.length&&loaded.v.length&&loaded.r.length&&emps.size)ready=true;
   if(!ready||!emps.size){
-    const info={p:T.nEmp(emps.size)+' · '+T.nPunch(seen.size),v:T.nRec(vac.length)};
-    const slot=(n,k,ti,sub)=>'<div class="slot'+(loaded[k].length?' done':'')+'"><div class="num">'+(loaded[k].length?'✓':n)+'</div><div><b>'+ti+'</b><div class="sub" style="margin:2px 0 12px">'+(loaded[k].length?esc(loaded[k].join(', '))+'<br>'+esc(info[k]):sub)+'</div><button class="btn sm" data-pick>'+(loaded[k].length?T.another:T.choose)+'</button></div></div>';
-    const next=loaded.p.length&&emps.size?'<button class="link" id="go">'+T.goNoVac+'</button>':'';
-    $('app').innerHTML=m+'<div class="drop" id="drop"><div class="slots">'+slot(1,'p',T.slotP,T.slotPs)+slot(2,'v',T.slotV,T.slotVs)+'</div><p class="sub" style="margin:18px 0 0">'+(loaded.p.length&&!loaded.v.length?T.nowV+' ':!loaded.p.length&&loaded.v.length?T.nowP+' ':T.both+' ')+T.auto+'</p>'+next+'</div>';return}
+    const info={p:T.nEmp(emps.size)+' · '+T.nPunch(seen.size),v:T.nRec(vac.length),r:T.nPermRec(perm.length)};
+    const slot=(n,k,ti,sub,need)=>'<div class="slot'+(loaded[k].length?' done':'')+(need?' main':'')+'"><div class="num">'+(loaded[k].length?'✓':n)+'</div><div><b>'+ti+'</b> <span class="badge'+(need?' need':'')+'">'+(need?T.req:T.opt)+'</span><div class="sub" style="margin:2px 0 12px">'+(loaded[k].length?esc(loaded[k].join(', '))+'<br>'+esc(info[k]):sub)+'</div><button class="btn sm'+(need&&!loaded[k].length?' pri':'')+'" data-pick>'+(loaded[k].length?T.another:T.choose)+'</button></div></div>';
+    const can=loaded.p.length&&emps.size;
+    $('app').innerHTML=m+'<div class="drop" id="drop"><div class="slots">'+slot(1,'p',T.slotP,T.slotPs,1)+slot(2,'v',T.slotV,T.slotVs)+slot(3,'r',T.slotR,T.slotRs)+'</div><p class="sub" style="margin:18px 0 14px">'+T.optHint+' '+T.auto+'</p><button class="btn'+(can?' pri':'')+'" id="go"'+(can?'':' disabled')+'>'+T.showRep+'</button></div>';return}
   $('app').innerHTML=m+(cur?detail():overview());
 }
 function settings(withShift){
   const T=L(),vg=[...groups.values()],un=vg.filter(g=>!g.used);
-  const fl='<div class="ln"><span class="k">'+T.files+'</span><span>'+esc(T.filesLine(loaded.p.length,loaded.v.length,vac.length,vg.length-un.length,vg.length))+'</span>'+(loaded.v.length?'':'<span class="est">'+T.noVacFile+'</span>')+'<button class="btn sm" data-pick>'+(loaded.v.length?T.addFile:T.addVac)+'</button></div>';
+  const fl='<div class="ln"><span class="k">'+T.files+'</span><span>'+esc(T.filesLine(loaded.p.length,loaded.v.length,vac.length,loaded.r.length,perm.length,vg.length-un.length,vg.length))+'</span><button class="btn sm" data-pick>'+T.addFile+'</button></div>';
   const chips=[...off.keys()].sort().map(k=>'<span class="chip">'+fdate(k)+'<button data-unoff="'+k+'" aria-label="×">×</button></span>').join(' ');
   return fl+'<div class="ln"><span class="k">'+T.period+'</span><input type="date" id="pf" value="'+period.from+'"> – <input type="date" id="pt" value="'+period.to+'"></div>'+
    '<div class="ln"><span class="k">'+T.daysOff+'</span>'+(chips||'<span>'+T.none+'</span>')+'<input type="date" id="offd" aria-label="'+T.daysOff+'"><button class="btn sm" id="addOff">'+T.add+'</button></div>'+
@@ -433,26 +503,26 @@ function overview(){
   const nLow=ok.filter(a=>a.T.pct<TH).length,nOn=all.filter(a=>a.T.onLeave).length,un=[...groups.values()].filter(g=>!g.used);
   const rows=rowsFor(all);
   const th=(k,l,cls)=>'<th class="'+(cls||'')+'"><button data-sort="'+k+'" class="'+(sort.k===k?'on':'')+'">'+l+(sort.k===k?(sort.d>0?' ↑':' ↓'):'')+'</button></th>';
-  const body=rows.slice(0,shown).map(({e,T:t})=>'<tr class="go" data-emp="'+esc(e.name)+'"><td><bdi>'+esc(e.name)+'</bdi></td><td class="r'+(low(t.pct)?' low':'')+'">'+pct(t.pct)+'<span class="mini'+(low(t.pct)?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></span></td><td class="r"><span dir="ltr">'+t.present+'/'+t.expDays+'</span></td><td class="r">'+(t.missing?'<span class="tag f">'+t.missing+'</span>':'0')+'</td><td class="r hide">'+(t.lateS?short(t.lateS):'0')+'</td><td class="r hide">'+(t.onLeave?'<span class="tag f">'+t.leave+'</span>':t.leave)+'</td></tr>').join('');
+  const body=rows.slice(0,shown).map(({e,T:t})=>'<tr class="go" data-emp="'+esc(e.name)+'"><td><bdi>'+esc(e.name)+'</bdi></td><td class="r'+(low(t.pct)?' low':'')+'">'+pct(t.pct)+'<span class="mini'+(low(t.pct)?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></span></td><td class="r"><span dir="ltr">'+t.present+'/'+t.expDays+'</span></td><td class="r">'+(t.missing?'<span class="tag f">'+t.missing+'</span>':'0')+'</td><td class="r hide">'+(t.lateS?short(t.lateS):'0')+'</td>'+(perm.length?'<td class="r hide">'+(t.exc?short(t.exc):'0')+'</td>':'')+'<td class="r hide">'+(t.onLeave?'<span class="tag f">'+t.leave+'</span>':t.leave)+'</td></tr>').join('');
   const seg=[['all',T.fAll],['low',T.fLow],['miss',T.fMiss]].concat(nOn?[['on',T.fOn]]:[]).map(([k,l])=>'<button data-filt="'+k+'" class="'+(filt===k?'on':'')+'">'+l+'</button>').join('');
   return '<div class="card"><div class="stats s3"><div class="st"><div class="l">'+T.employees+'</div><div class="v">'+all.length.toLocaleString()+'</div></div><div class="st"><div class="l">'+T.avg+'</div><div class="v">'+pct(avg)+'</div></div><div class="st'+(nLow?' f':'')+'"><div class="l">'+T.below+'</div><div class="v">'+nLow+'</div></div></div>'+
    '<div class="set">'+settings(true)+'</div></div>'+
    '<div class="top"><h2>'+T.employees+'</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">'+seg+'</div><input class="search" id="q" placeholder="'+T.search+'" value="'+esc(q)+'"></div></div>'+
    (filt==='all'&&nOn?'<p class="warn" style="margin:-4px 0 6px">'+T.warnOn(nOn)+'</p>':'')+
    (filt==='all'&&un.length?'<p class="warn" style="margin:-4px 0 6px">'+T.warnUn+un.slice(0,5).map(g=>'<bdi>'+esc(g.name||g.id)+'</bdi>'+(g.id?' ('+esc(g.id)+')':'')).join(', ')+(un.length>5?T.more(un.length-5):'')+'. '+T.openLink+'</p>':'')+
-   '<div class="card tw"><table><thead><tr>'+th('name',T.cEmp)+th('pct',T.cRate,'r')+th('present',T.cPres,'r')+th('miss',T.cMiss,'r')+th('late',T.cLate,'r hide')+th('leave',T.cLeave,'r hide')+'</tr></thead><tbody>'+(body||'<tr><td colspan="6" style="color:var(--mute)">'+T.noMatch+'</td></tr>')+'</tbody></table></div>'+
+   '<div class="card tw"><table><thead><tr>'+th('name',T.cEmp)+th('pct',T.cRate,'r')+th('present',T.cPres,'r')+th('miss',T.cMiss,'r')+th('late',T.cLate,'r hide')+(perm.length?th('exc',T.cExc,'r hide'):'')+th('leave',T.cLeave,'r hide')+'</tr></thead><tbody>'+(body||'<tr><td colspan="6" style="color:var(--mute)">'+T.noMatch+'</td></tr>')+'</tbody></table></div>'+
    (rows.length>shown?'<button class="btn more" id="more">'+T.showMore(rows.length-shown)+'</button>':'');
 }
 function rowsFor(all){
   const ql=q.trim().toLowerCase();
   const rows=all.filter(a=>(!ql||a.e.name.toLowerCase().includes(ql))&&(filt==='all'||(filt==='low'&&low(a.T.pct))||(filt==='miss'&&a.T.missing)||(filt==='on'&&a.T.onLeave)));
-  const key={name:a=>a.e.name,pct:a=>isFinite(a.T.pct)?a.T.pct:-1,present:a=>a.T.expDays?a.T.present/a.T.expDays:0,miss:a=>a.T.missing,late:a=>a.T.lateS,leave:a=>a.T.leave}[sort.k];
+  const key={name:a=>a.e.name,pct:a=>isFinite(a.T.pct)?a.T.pct:-1,present:a=>a.T.expDays?a.T.present/a.T.expDays:0,miss:a=>a.T.missing,late:a=>a.T.lateS,exc:a=>a.T.exc,leave:a=>a.T.leave}[sort.k];
   return rows.sort((x,y)=>{const a=key(x),b=key(y);return (a<b?-1:a>b?1:0)*sort.d});
 }
 function repRows(ms){
-  const T=L(),tot=ms.reduce((s,m)=>{for(const k in m)if(typeof m[k]==='number')s[k]=(s[k]||0)+m[k];return s},{});tot.pct=tot.req?tot.cnt/tot.req:NaN;
+  const T=L(),tot=ms.reduce((s,m)=>{for(const k in m)if(typeof m[k]==='number')s[k]=(s[k]||0)+m[k];return s},{});tot.pct=tot.req?(tot.cnt+tot.exc)/tot.req:NaN;
   const cols=ms.length>1?[...ms,tot]:ms;
-  const R=[['rRate',m=>pct2(m.pct),1],['rReq',m=>hms(m.req)],['rCnt',m=>hms(m.cnt)],['rDef',m=>hms(m.def)],['rWd',m=>m.wd],['rPres',m=>m.pres],['rAbs',m=>m.abs],['rMiss',m=>m.miss],['rLate',m=>hms(m.late)],['rEarly',m=>hms(m.early)],['rBrk',m=>hms(m.brk)],['rLeave',m=>m.leave]];
+  const R=[['rRate',m=>pct2(m.pct),1],['rReq',m=>hms(m.req)],['rCnt',m=>hms(m.cnt)],...(perm.length?[['rExc',m=>hms(m.exc)]]:[]),['rDef',m=>hms(m.def)],['rWd',m=>m.wd],['rPres',m=>m.pres],['rAbs',m=>m.abs],['rMiss',m=>m.miss],['rLate',m=>hms(m.late)],['rEarly',m=>hms(m.early)],['rBrk',m=>hms(m.brk)],['rLeave',m=>m.leave]];
   return{cols,head:[T.ind,...ms.map(m=>mname(m.mk)),...(ms.length>1?[T.total]:[])],rows:R.map(([k,f,hl])=>({label:T[k],hl,vals:cols.map(m=>({v:f(m),low:hl&&low(m.pct)}))}))};
 }
 const MC=['--m1','--m2','--m3','--m4'];
@@ -474,12 +544,12 @@ function chartData(ms){
 function detail(){
   const T=L(),e=emps.get(cur),a=analyze(e),{list,T:t,shift}=a,Lo=low(t.pct);
   const st=(l,v,s,f)=>'<div class="st'+(f?' f':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="l">'+s+'</div>':'')+'</div>';
-  const card='<div class="card"><div class="res"><div><div class="big'+(Lo?' low':'')+'">'+pct(t.pct)+'</div><div class="sub">'+T.ofExp(hms(t.counted),hms(t.expected))+'</div>'+
+  const card='<div class="card"><div class="res"><div><div class="big'+(Lo?' low':'')+'">'+pct(t.pct)+'</div><div class="sub">'+T.ofExp(hms(t.counted+t.exc),hms(t.expected))+'</div>'+(t.exc?'<div class="sub" style="margin-top:2px;font-size:13px">'+T.inclExc(hms(t.exc),t.permN)+'</div>':'')+
    '<div class="meter'+(Lo?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></div>'+(t.onLeave?'<div class="warn">'+T.onLeaveN(t.onLeave)+'</div>':'')+'</div>'+
    '<div class="stats s3">'+st(T.sPres,'<span dir="ltr">'+t.present+' / '+t.expDays+'</span>')+st(T.sAbs,t.absent,t.missing?T.sMissN(t.missing):'',t.absent)+st(T.sLeave,t.leave)+
    st(T.sLate,t.late?short(t.lateS):'0',t.late?T.nDays(t.late):'',t.late)+st(T.sEarly,t.early?short(t.earlyS):'0',t.early?T.nDays(t.early):'',t.early)+st(T.sBrk,t.brk?short(t.brkS):'0',t.brk?T.nDays(t.brk):'',t.brk)+'</div></div>'+
    '<div class="set"><div class="ln"><span class="k">'+T.shift+'</span><input type="time" id="cs" value="'+e.cfg.start+'"> – <input type="time" id="ce" value="'+e.cfg.end+'"><span>'+short(shift)+' · '+T.shiftOne+'</span></div>'+
-   (groups.size?'<div class="ln"><span class="k">'+T.vacation+'</span><select id="vlink"><option value="">'+T.noVacRec+'</option>'+[...groups.values()].map(g=>'<option value="'+esc(g.key)+'"'+(e.vg===g?' selected':'')+'>'+esc((g.id?g.id+' · ':'')+(g.name||''))+' · '+T.recs(g.recs.length)+(g.used&&e.vg!==g?' · '+T.elsewhere:'')+'</option>').join('')+'</select>'+(e.vg?'<span>'+T.by[e.vhow||'name']+'</span>':'<span class="est">'+T.notMatched+'</span>')+'</div>':'')+
+   (groups.size?'<div class="ln"><span class="k">'+T.hr+'</span><select id="vlink"><option value="">'+T.noHr+'</option>'+[...groups.values()].map(g=>'<option value="'+esc(g.key)+'"'+(e.vg===g?' selected':'')+'>'+esc((g.id?g.id+' · ':'')+iso(g.name||'')+' · '+T.recs2(g.recs.length,g.perms.length))+(g.used&&e.vg!==g?' · '+T.elsewhere:'')+'</option>').join('')+'</select>'+(e.vg?'<span>'+T.by[e.vhow||'name']+'</span>':'<span class="est">'+T.notMatched+'</span>')+'</div>':'')+
    (emps.size===1?settings(false):'')+'</div></div>';
   // monthly report
   const ms=months(list,shift),rp=repRows(ms),cd=chartData(ms);
@@ -626,13 +696,17 @@ $('pdf').onclick=async()=>{
   finally{b.disabled=false}
 };
 $('exp').onclick=async()=>{
-  const S=[['Employee','Work rate %','Below 80%','Counted (h)','Expected (h)','Present','Working days','Absent','Missing punch','Late days','Late (min)','Left early days','Left early (min)','Long breaks','Long breaks (min)','Leave days','Punched on leave','Vacation match','Shift']],Dy=[['Employee','Date','Day','In','Out','Counted (min)','Status']],Mo=[['Employee','Month','Work rate %','Required (h)','Counted (h)','Shortfall (h)','Working days','Present','Absent, no punches','Missing punches','Late (min)','Left early (min)','Long breaks (min)','Leave days']];
+  const S=[['Employee','Work rate %','Below 80%','Counted (h)','Expected (h)','Present','Working days','Absent','Missing punch','Excused by permission (h)','Permissions','Late days','Late (min)','Left early days','Left early (min)','Long breaks','Long breaks (min)','Leave days','Punched on leave','Vacation match','Shift']],Dy=[['Employee','Date','Day','In','Out','Counted (min)','Status']],Mo=[['Employee','Month','Work rate %','Required (h)','Counted (h)','Excused (h)','Shortfall (h)','Working days','Present','Absent, no punches','Missing punches','Late (min)','Left early (min)','Long breaks (min)','Leave days']];
   const r1=v=>Math.round(v*10)/10;
   for(const e of emps.values()){const{list,T,shift}=analyze(e);
-    S.push([e.name,isFinite(T.pct)?r1(T.pct*100):'',low(T.pct)?'Yes':'',r1(T.counted/3600),r1(T.expected/3600),T.present,T.expDays,T.absent,T.missing,T.late,Math.round(T.lateS/60),T.early,Math.round(T.earlyS/60),T.brk,Math.round(T.brkS/60),T.leave,T.onLeave,e.vg?(e.vg.name||'')+(e.vg.id?' ('+e.vg.id+')':''):'',e.cfg.start+'–'+e.cfg.end]);
-    for(const m of months(list,shift))Mo.push([e.name,m.mk,isFinite(m.pct)?r1(m.pct*100):'',r1(m.req/3600),r1(m.cnt/3600),r1(m.def/3600),m.wd,m.pres,m.abs,m.miss,Math.round(m.late/60),Math.round(m.early/60),Math.round(m.brk/60),m.leave]);
-    for(const d of list)Dy.push([e.name,d.k,TXT.en.days[d.dow],d.first!=null?clock(d.first):'',d.last!=null?clock(d.last):'',Math.round(d.worked/60),d.tags.map(g=>TXT.en.tg[g[0]]+(['late','early','brk'].includes(g[0])?Math.round(g[1]/60)+'m':g[0]==='leave'&&g[1]?' · '+g[1]:'')).join(', ')||'OK'])}
+    S.push([e.name,isFinite(T.pct)?r1(T.pct*100):'',low(T.pct)?'Yes':'',r1(T.counted/3600),r1(T.expected/3600),T.present,T.expDays,T.absent,T.missing,r1(T.exc/3600),T.permN,T.late,Math.round(T.lateS/60),T.early,Math.round(T.earlyS/60),T.brk,Math.round(T.brkS/60),T.leave,T.onLeave,e.vg?(e.vg.name||'')+(e.vg.id?' ('+e.vg.id+')':''):'',e.cfg.start+'–'+e.cfg.end]);
+    for(const m of months(list,shift))Mo.push([e.name,m.mk,isFinite(m.pct)?r1(m.pct*100):'',r1(m.req/3600),r1(m.cnt/3600),r1(m.exc/3600),r1(m.def/3600),m.wd,m.pres,m.abs,m.miss,Math.round(m.late/60),Math.round(m.early/60),Math.round(m.brk/60),m.leave]);
+    for(const d of list)Dy.push([e.name,d.k,TXT.en.days[d.dow],d.first!=null?clock(d.first):'',d.last!=null?clock(d.last):'',Math.round(d.worked/60),d.tags.map(g=>g[0]==='perm'?'Permission '+clock(g[1])+'–'+clock(g[2]):TXT.en.tg[g[0]]+(['late','early','brk'].includes(g[0])?Math.round(g[1]/60)+'m':g[0]==='leave'&&g[1]?' · '+g[1]:'')).join(', ')||'OK'])}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(S),'Summary');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(Mo),'Monthly');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(Dy),'Daily');
+  if(perm.length){const Pm=[['ID','Name','Type','Date','From','To','Minutes','Note','Matched employee','Excused that day (min)']];
+    for(const g of groups.values()){const e=[...emps.values()].find(x=>x.vg===g),dl2=e?analyze(e).list:[];
+      for(const p of g.perms){const d=dl2.find(x=>x.k===p.date);Pm.push([g.id,g.name,p.type,p.date,clock(p.from),clock(p.to),Math.round((p.to-p.from)/60),p.note,e?e.name:'Not found',d?Math.round(d.excS/60):''])}}
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(Pm),'Permissions')}
   if(vac.length){const V=[['Vacation ID','Vacation name','Type','From','To','Matched employee','Punched on these days']];
     for(const g of groups.values()){const e=[...emps.values()].find(x=>x.vg===g);
       for(const v of g.recs){const hit=[];if(e)for(const p of e.punches){const k=dkey(p.t);if(k>=v.from&&k<=v.to&&!weekend.has(new Date(p.t).getDay())&&!hit.includes(k))hit.push(k)}
@@ -646,7 +720,7 @@ $('exp').onclick=async()=>{
 const app=$('app');
 app.addEventListener('click',ev=>{
   if(ev.target.closest('[data-pick]')){$('file').click();return}
-  if(ev.target.closest('#go')){ready=true;render();return}
+  if(ev.target.closest('#go')){if(loaded.p.length&&emps.size){ready=true;render()}return}
   const t=ev.target.closest('[data-emp],[data-open],[data-sort],[data-filt],[data-unoff],[data-leave],#back,#more,#addOff');if(!t)return;
   if(t.dataset.leave){const s=emps.get(cur).leave,k=t.dataset.leave;s.has(k)?s.delete(k):s.add(k);cache.delete(cur)}
   else if(t.dataset.emp){cur=t.dataset.emp;openDay=null;scrollTo(0,0)}
@@ -674,11 +748,10 @@ app.addEventListener('mousemove',ev=>{const b=ev.target.closest('[data-tip]');if
 app.addEventListener('mouseleave',()=>{tip.style.display='none'});
 $('up').onclick=()=>$('file').click();
 $('file').onchange=ev=>{const f=[...ev.target.files];ev.target.value='';if(f.length)readFiles(f)};
-$('clr').onclick=()=>{ready=false;vac=[];vacSeen.clear();groups=new Map();links.clear();loaded={p:[],v:[]};emps.clear();seen.clear();cache.clear();off.clear();tMin=Infinity;tMax=-Infinity;period={from:'',to:''};cur=null;msgs=[];q='';filt='all';render()};
+$('clr').onclick=()=>{ready=false;vac=[];vacSeen.clear();perm=[];permSeen.clear();groups=new Map();links.clear();loaded={p:[],v:[],r:[]};emps.clear();seen.clear();cache.clear();off.clear();tMin=Infinity;tMax=-Infinity;period={from:'',to:''};cur=null;msgs=[];q='';filt='all';render()};
 for(const n of['dragenter','dragover'])document.addEventListener(n,ev=>{ev.preventDefault();$('drop')?.classList.add('hot')});
 for(const n of['dragleave','drop'])document.addEventListener(n,ev=>{ev.preventDefault();$('drop')?.classList.remove('hot')});
 document.addEventListener('drop',ev=>{const f=[...(ev.dataTransfer?.files||[])];if(f.length)readFiles(f)});
-
 setLang(lang);
 }
 </script></body></html>
