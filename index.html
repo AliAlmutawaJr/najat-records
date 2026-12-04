@@ -36,7 +36,7 @@ h1{font-size:22px;font-weight:600;margin:0}
 .sub{color:var(--mute);font-size:14px;margin-top:8px}.warn{color:var(--fl);font-size:13px;margin-top:6px}
 .meter{height:8px;background:var(--soft);border-radius:4px;margin-top:14px;overflow:hidden;position:relative}.meter i{display:block;height:100%;background:var(--ac);border-radius:4px}
 .meter.low i{background:var(--fl)}.meter::after{content:"";position:absolute;inset-inline-start:80%;top:0;bottom:0;width:2px;background:var(--card)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}.stats.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .st{background:var(--bg);border-radius:10px;padding:10px 14px}.st .l{font-size:12px;color:var(--mute)}.st .v{font-size:20px;font-weight:600;margin-top:1px;white-space:nowrap}
 .st.f .v{color:var(--fl)}
 .set{display:grid;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
@@ -88,7 +88,7 @@ details{margin-top:18px;font-size:13px;color:var(--mute)}summary{cursor:pointer;
 .busy{padding:64px 20px;text-align:center;color:var(--mute)}
 .msg{font-size:13px;color:var(--fl);background:var(--fls);border-radius:8px;padding:8px 12px;margin-bottom:12px}
 @media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:700px){.res,.slots{grid-template-columns:minmax(0,1fr)}.st .v{font-size:17px}.mini,.hide{display:none}td,th{padding:9px 6px}.set .k{width:auto}}
+@media(max-width:700px){.stats.s4{grid-template-columns:repeat(2,minmax(0,1fr))}.res,.slots{grid-template-columns:minmax(0,1fr)}.st .v{font-size:17px}.mini,.hide{display:none}td,th{padding:9px 6px}.set .k{width:auto}}
 </style></head><body><div class="wrap">
 <header><h1 id="ttl"></h1><div class="acts">
 <button class="btn" id="lang"></button>
@@ -188,6 +188,8 @@ Object.assign(TXT.ar,{
  nPermAbs:d=>'استئذان في يوم بدون بصمات (يبقى غياباً): '+d+'.',nNoPerm:'لم يتم رفع ملف الاستئذانات، وقد يشمل التأخير والخروج المبكر استئذانات معتمدة.'});
 Object.assign(TXT.ar.tg,{perm:'استئذان '});Object.assign(TXT.ar.role,{permOut:'خروج من الاستئذان',permIn:'دخول من الاستئذان'});
 TXT.ar.rules.splice(5,0,'الاستئذانات (ملف اختياري) تعفي الوقت الذي تغطيه: لا يُخصم التأخير أو الخروج المبكر أو الانقطاع الواقع ضمن فترة الاستئذان. الاستئذان الممتد حتى نهاية الدوام يُعتمد بدلاً من بصمة الخروج الناقصة. الأوقات مثل 01:38 تُقرأ 13:38.');
+Object.assign(TXT.en,{sTot:'Work days',sWorked:'Days worked',sVac:'On vacation',cTot:'Work days',cWorked:'Worked',cAbs:'Absent',totSub:'Sun–Thu, excluding holidays'});
+Object.assign(TXT.ar,{sTot:'أيام العمل',sWorked:'أيام الحضور',sVac:'أيام الإجازة',cTot:'أيام العمل',cWorked:'الحضور',cAbs:'الغياب',totSub:'الأحد–الخميس، بدون العطل الرسمية'});
 let lang='en';try{lang=localStorage.getItem('att-lang')||'en'}catch(e){}
 const L=()=>TXT[lang];
 
@@ -455,7 +457,7 @@ function months(list,shift){
     if(d.exp){m.wd++;if(d.missing){m.miss++}else if(!d.has){m.abs++}else{m.pres++;m.cnt+=d.worked;m.exc+=d.excS;m.late+=d.lateS;m.early+=d.earlyS;m.brk+=d.brkS}}
     if(d.exp)m.perm+=d.permN;
     if(!d.exp&&d.lv&&!d.we){m.leave++;if(d.vl!==undefined&&d.has)m.onLeave++}}
-  const arr=[...M.values()];for(const m of arr){m.req=m.wd*shift;m.def=m.req-m.cnt-m.exc;m.pct=m.req?(m.cnt+m.exc)/m.req:NaN;m.absH=(m.abs+m.miss)*shift}
+  const arr=[...M.values()];for(const m of arr){m.tot=m.wd+m.leave;m.req=m.wd*shift;m.def=m.req-m.cnt-m.exc;m.pct=m.req?(m.cnt+m.exc)/m.req:NaN;m.absH=(m.abs+m.miss)*shift}
   return arr;
 }
 function notes(e,a){
@@ -503,26 +505,26 @@ function overview(){
   const nLow=ok.filter(a=>a.T.pct<TH).length,nOn=all.filter(a=>a.T.onLeave).length,un=[...groups.values()].filter(g=>!g.used);
   const rows=rowsFor(all);
   const th=(k,l,cls)=>'<th class="'+(cls||'')+'"><button data-sort="'+k+'" class="'+(sort.k===k?'on':'')+'">'+l+(sort.k===k?(sort.d>0?' ↑':' ↓'):'')+'</button></th>';
-  const body=rows.slice(0,shown).map(({e,T:t})=>'<tr class="go" data-emp="'+esc(e.name)+'"><td><bdi>'+esc(e.name)+'</bdi></td><td class="r'+(low(t.pct)?' low':'')+'">'+pct(t.pct)+'<span class="mini'+(low(t.pct)?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></span></td><td class="r"><span dir="ltr">'+t.present+'/'+t.expDays+'</span></td><td class="r">'+(t.missing?'<span class="tag f">'+t.missing+'</span>':'0')+'</td><td class="r hide">'+(t.lateS?short(t.lateS):'0')+'</td>'+(perm.length?'<td class="r hide">'+(t.exc?short(t.exc):'0')+'</td>':'')+'<td class="r hide">'+(t.onLeave?'<span class="tag f">'+t.leave+'</span>':t.leave)+'</td></tr>').join('');
+  const body=rows.slice(0,shown).map(({e,T:t})=>'<tr class="go" data-emp="'+esc(e.name)+'"><td><bdi>'+esc(e.name)+'</bdi></td><td class="r'+(low(t.pct)?' low':'')+'">'+pct(t.pct)+'<span class="mini'+(low(t.pct)?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></span></td><td class="r hide">'+(t.expDays+t.leave)+'</td><td class="r">'+t.present+'</td><td class="r'+(t.absent?' low':'')+'">'+t.absent+'</td><td class="r">'+(t.missing?'<span class="tag f">'+t.missing+'</span>':'0')+'</td><td class="r hide">'+(t.lateS?short(t.lateS):'0')+'</td>'+(perm.length?'<td class="r hide">'+(t.exc?short(t.exc):'0')+'</td>':'')+'<td class="r">'+(t.onLeave?'<span class="tag f">'+t.leave+'</span>':t.leave)+'</td></tr>').join('');
   const seg=[['all',T.fAll],['low',T.fLow],['miss',T.fMiss]].concat(nOn?[['on',T.fOn]]:[]).map(([k,l])=>'<button data-filt="'+k+'" class="'+(filt===k?'on':'')+'">'+l+'</button>').join('');
   return '<div class="card"><div class="stats s3"><div class="st"><div class="l">'+T.employees+'</div><div class="v">'+all.length.toLocaleString()+'</div></div><div class="st"><div class="l">'+T.avg+'</div><div class="v">'+pct(avg)+'</div></div><div class="st'+(nLow?' f':'')+'"><div class="l">'+T.below+'</div><div class="v">'+nLow+'</div></div></div>'+
    '<div class="set">'+settings(true)+'</div></div>'+
    '<div class="top"><h2>'+T.employees+'</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg">'+seg+'</div><input class="search" id="q" placeholder="'+T.search+'" value="'+esc(q)+'"></div></div>'+
    (filt==='all'&&nOn?'<p class="warn" style="margin:-4px 0 6px">'+T.warnOn(nOn)+'</p>':'')+
    (filt==='all'&&un.length?'<p class="warn" style="margin:-4px 0 6px">'+T.warnUn+un.slice(0,5).map(g=>'<bdi>'+esc(g.name||g.id)+'</bdi>'+(g.id?' ('+esc(g.id)+')':'')).join(', ')+(un.length>5?T.more(un.length-5):'')+'. '+T.openLink+'</p>':'')+
-   '<div class="card tw"><table><thead><tr>'+th('name',T.cEmp)+th('pct',T.cRate,'r')+th('present',T.cPres,'r')+th('miss',T.cMiss,'r')+th('late',T.cLate,'r hide')+(perm.length?th('exc',T.cExc,'r hide'):'')+th('leave',T.cLeave,'r hide')+'</tr></thead><tbody>'+(body||'<tr><td colspan="6" style="color:var(--mute)">'+T.noMatch+'</td></tr>')+'</tbody></table></div>'+
+   '<div class="card tw"><table><thead><tr>'+th('name',T.cEmp)+th('pct',T.cRate,'r')+th('tot',T.cTot,'r hide')+th('present',T.cWorked,'r')+th('abs',T.cAbs,'r')+th('miss',T.cMiss,'r')+th('late',T.cLate,'r hide')+(perm.length?th('exc',T.cExc,'r hide'):'')+th('leave',T.cLeave,'r')+'</tr></thead><tbody>'+(body||'<tr><td colspan="6" style="color:var(--mute)">'+T.noMatch+'</td></tr>')+'</tbody></table></div>'+
    (rows.length>shown?'<button class="btn more" id="more">'+T.showMore(rows.length-shown)+'</button>':'');
 }
 function rowsFor(all){
   const ql=q.trim().toLowerCase();
   const rows=all.filter(a=>(!ql||a.e.name.toLowerCase().includes(ql))&&(filt==='all'||(filt==='low'&&low(a.T.pct))||(filt==='miss'&&a.T.missing)||(filt==='on'&&a.T.onLeave)));
-  const key={name:a=>a.e.name,pct:a=>isFinite(a.T.pct)?a.T.pct:-1,present:a=>a.T.expDays?a.T.present/a.T.expDays:0,miss:a=>a.T.missing,late:a=>a.T.lateS,exc:a=>a.T.exc,leave:a=>a.T.leave}[sort.k];
+  const key={name:a=>a.e.name,pct:a=>isFinite(a.T.pct)?a.T.pct:-1,present:a=>a.T.present,tot:a=>a.T.expDays+a.T.leave,abs:a=>a.T.absent,miss:a=>a.T.missing,late:a=>a.T.lateS,exc:a=>a.T.exc,leave:a=>a.T.leave}[sort.k];
   return rows.sort((x,y)=>{const a=key(x),b=key(y);return (a<b?-1:a>b?1:0)*sort.d});
 }
 function repRows(ms){
   const T=L(),tot=ms.reduce((s,m)=>{for(const k in m)if(typeof m[k]==='number')s[k]=(s[k]||0)+m[k];return s},{});tot.pct=tot.req?(tot.cnt+tot.exc)/tot.req:NaN;
   const cols=ms.length>1?[...ms,tot]:ms;
-  const R=[['rRate',m=>pct2(m.pct),1],['rReq',m=>hms(m.req)],['rCnt',m=>hms(m.cnt)],...(perm.length?[['rExc',m=>hms(m.exc)]]:[]),['rDef',m=>hms(m.def)],['rWd',m=>m.wd],['rPres',m=>m.pres],['rAbs',m=>m.abs],['rMiss',m=>m.miss],['rLate',m=>hms(m.late)],['rEarly',m=>hms(m.early)],['rBrk',m=>hms(m.brk)],['rLeave',m=>m.leave]];
+  const R=[['rRate',m=>pct2(m.pct),1],['rReq',m=>hms(m.req)],['rCnt',m=>hms(m.cnt)],...(perm.length?[['rExc',m=>hms(m.exc)]]:[]),['rDef',m=>hms(m.def)],['rWd',m=>m.tot],['rPres',m=>m.pres],['rAbs',m=>m.abs],['rMiss',m=>m.miss],['rLeave',m=>m.leave],['rLate',m=>hms(m.late)],['rEarly',m=>hms(m.early)],['rBrk',m=>hms(m.brk)]];
   return{cols,head:[T.ind,...ms.map(m=>mname(m.mk)),...(ms.length>1?[T.total]:[])],rows:R.map(([k,f,hl])=>({label:T[k],hl,vals:cols.map(m=>({v:f(m),low:hl&&low(m.pct)}))}))};
 }
 const MC=['--m1','--m2','--m3','--m4'];
@@ -538,7 +540,7 @@ function axis(v,fixed){if(fixed)return{max:fixed,step:fixed/4};v=Math.max(v,1e-9
 function chartData(ms){
   const T=L(),cm=ms.slice(-4),ser=f=>cm.map((m,i)=>({name:mname(m.mk),color:MC[i],vals:f(m)}));
   return{cm,rate:{cats:cm.map(m=>mname(m.mk)),series:[{name:T.rRate,color:'--m1',vals:cm.map(m=>m.pct*100||0)}],colors:cm.map((m,i)=>MC[i])},
-    days:{cats:[T.rWd,T.rPres,T.rAbs,T.rMiss],series:ser(m=>[m.wd,m.pres,m.abs,m.miss])},
+    days:{cats:[T.rWd,T.rPres,T.rAbs,T.rMiss,T.rLeave],series:ser(m=>[m.tot,m.pres,m.abs,m.miss,m.leave])},
     def:{cats:[T.rLate,T.rEarly,T.rBrk,T.cAbsH],series:ser(m=>[m.late/3600,m.early/3600,m.brk/3600,m.absH/3600])}};
 }
 function detail(){
@@ -546,8 +548,8 @@ function detail(){
   const st=(l,v,s,f)=>'<div class="st'+(f?' f':'')+'"><div class="l">'+l+'</div><div class="v">'+v+'</div>'+(s?'<div class="l">'+s+'</div>':'')+'</div>';
   const card='<div class="card"><div class="res"><div><div class="big'+(Lo?' low':'')+'">'+pct(t.pct)+'</div><div class="sub">'+T.ofExp(hms(t.counted+t.exc),hms(t.expected))+'</div>'+(t.exc?'<div class="sub" style="margin-top:2px;font-size:13px">'+T.inclExc(hms(t.exc),t.permN)+'</div>':'')+
    '<div class="meter'+(Lo?' low':'')+'"><i style="width:'+Math.min(100,(t.pct||0)*100)+'%"></i></div>'+(t.onLeave?'<div class="warn">'+T.onLeaveN(t.onLeave)+'</div>':'')+'</div>'+
-   '<div class="stats s3">'+st(T.sPres,'<span dir="ltr">'+t.present+' / '+t.expDays+'</span>')+st(T.sAbs,t.absent,t.missing?T.sMissN(t.missing):'',t.absent)+st(T.sLeave,t.leave)+
-   st(T.sLate,t.late?short(t.lateS):'0',t.late?T.nDays(t.late):'',t.late)+st(T.sEarly,t.early?short(t.earlyS):'0',t.early?T.nDays(t.early):'',t.early)+st(T.sBrk,t.brk?short(t.brkS):'0',t.brk?T.nDays(t.brk):'',t.brk)+'</div></div>'+
+   '<div><div class="stats s4">'+st(T.sTot,t.expDays+t.leave)+st(T.sWorked,t.present)+st(T.sAbs,t.absent,t.missing?T.sMissN(t.missing):'',t.absent)+st(T.sVac,t.leave)+'</div>'+
+   '<div class="stats s3" style="margin-top:10px">'+st(T.sLate,t.late?short(t.lateS):'0',t.late?T.nDays(t.late):'',t.late)+st(T.sEarly,t.early?short(t.earlyS):'0',t.early?T.nDays(t.early):'',t.early)+st(T.sBrk,t.brk?short(t.brkS):'0',t.brk?T.nDays(t.brk):'',t.brk)+'</div></div></div>'+
    '<div class="set"><div class="ln"><span class="k">'+T.shift+'</span><input type="time" id="cs" value="'+e.cfg.start+'"> – <input type="time" id="ce" value="'+e.cfg.end+'"><span>'+short(shift)+' · '+T.shiftOne+'</span></div>'+
    (groups.size?'<div class="ln"><span class="k">'+T.hr+'</span><select id="vlink"><option value="">'+T.noHr+'</option>'+[...groups.values()].map(g=>'<option value="'+esc(g.key)+'"'+(e.vg===g?' selected':'')+'>'+esc((g.id?g.id+' · ':'')+iso(g.name||'')+' · '+T.recs2(g.recs.length,g.perms.length))+(g.used&&e.vg!==g?' · '+T.elsewhere:'')+'</option>').join('')+'</select>'+(e.vg?'<span>'+T.by[e.vhow||'name']+'</span>':'<span class="est">'+T.notMatched+'</span>')+'</div>':'')+
    (emps.size===1?settings(false):'')+'</div></div>';
@@ -654,8 +656,8 @@ function pdfEmployee(e){
 function pdfTeam(){
   const T=L(),all=[...emps.values()].map(e=>({e,T:analyze(e).T})),p=Pager();
   pHeader(p,T.pdfTeam,T.period+': '+fdate(period.from)+' – '+fdate(period.to)+' · '+T.employees+': '+all.length);
-  const rows=rowsFor(all).map(({e,T:t})=>({cells:[e.name,{t:pct(t.pct),c:low(t.pct)?PC.fl:PC.ink},t.present+'/'+t.expDays,{t:String(t.missing),c:t.missing?PC.fl:PC.ink},t.lateS?short(t.lateS):'0',t.earlyS?short(t.earlyS):'0',String(t.leave)],h:38,size:17}));
-  pTable(p,[T.cEmp,T.cRate,T.cPres,T.cMiss,T.cLate,T.sEarly,T.cLeave],rows,[.34,.11,.1,.12,.11,.11,.11],{rh:42,size:17});
+  const rows=rowsFor(all).map(({e,T:t})=>({cells:[e.name,{t:pct(t.pct),c:low(t.pct)?PC.fl:PC.ink},String(t.expDays+t.leave),String(t.present),{t:String(t.absent),c:t.absent?PC.fl:PC.ink},String(t.leave),{t:String(t.missing),c:t.missing?PC.fl:PC.ink},t.lateS?short(t.lateS):'0',t.earlyS?short(t.earlyS):'0',String(t.leave)],h:38,size:17}));
+  pTable(p,[T.cEmp,T.cRate,T.cTot,T.cWorked,T.cAbs,T.cLeave,T.cMiss,T.cLate,T.sEarly],rows.map(r=>({...r,cells:r.cells.slice(0,9)})),[.28,.09,.09,.08,.08,.08,.1,.1,.1],{rh:42,size:16});
   return p.pages;
 }
 function footer(pages){const T=L(),rtl=lang==='ar';pages.forEach((c,i)=>{const x=c.getContext('2d');x.font='16px Inter, "Noto Sans Arabic", sans-serif';x.fillStyle=PC.mute;x.direction=rtl?'rtl':'ltr';x.textAlign='center';x.fillText(T.pdfPage(i+1,pages.length),PW/2,PH-40)})}
@@ -696,11 +698,11 @@ $('pdf').onclick=async()=>{
   finally{b.disabled=false}
 };
 $('exp').onclick=async()=>{
-  const S=[['Employee','Work rate %','Below 80%','Counted (h)','Expected (h)','Present','Working days','Absent','Missing punch','Excused by permission (h)','Permissions','Late days','Late (min)','Left early days','Left early (min)','Long breaks','Long breaks (min)','Leave days','Punched on leave','Vacation match','Shift']],Dy=[['Employee','Date','Day','In','Out','Counted (min)','Status']],Mo=[['Employee','Month','Work rate %','Required (h)','Counted (h)','Excused (h)','Shortfall (h)','Working days','Present','Absent, no punches','Missing punches','Late (min)','Left early (min)','Long breaks (min)','Leave days']];
+  const S=[['Employee','Work rate %','Below 80%','Counted (h)','Expected (h)','Total work days','Days worked','Required days','Absent','Missing punch','Excused by permission (h)','Permissions','Late days','Late (min)','Left early days','Left early (min)','Long breaks','Long breaks (min)','Leave days','Punched on leave','Vacation match','Shift']],Dy=[['Employee','Date','Day','In','Out','Counted (min)','Status']],Mo=[['Employee','Month','Work rate %','Required (h)','Counted (h)','Excused (h)','Shortfall (h)','Total work days','Present','Absent, no punches','Missing punches','Late (min)','Left early (min)','Long breaks (min)','Leave days']];
   const r1=v=>Math.round(v*10)/10;
   for(const e of emps.values()){const{list,T,shift}=analyze(e);
-    S.push([e.name,isFinite(T.pct)?r1(T.pct*100):'',low(T.pct)?'Yes':'',r1(T.counted/3600),r1(T.expected/3600),T.present,T.expDays,T.absent,T.missing,r1(T.exc/3600),T.permN,T.late,Math.round(T.lateS/60),T.early,Math.round(T.earlyS/60),T.brk,Math.round(T.brkS/60),T.leave,T.onLeave,e.vg?(e.vg.name||'')+(e.vg.id?' ('+e.vg.id+')':''):'',e.cfg.start+'–'+e.cfg.end]);
-    for(const m of months(list,shift))Mo.push([e.name,m.mk,isFinite(m.pct)?r1(m.pct*100):'',r1(m.req/3600),r1(m.cnt/3600),r1(m.exc/3600),r1(m.def/3600),m.wd,m.pres,m.abs,m.miss,Math.round(m.late/60),Math.round(m.early/60),Math.round(m.brk/60),m.leave]);
+    S.push([e.name,isFinite(T.pct)?r1(T.pct*100):'',low(T.pct)?'Yes':'',r1(T.counted/3600),r1(T.expected/3600),T.expDays+T.leave,T.present,T.expDays,T.absent,T.missing,r1(T.exc/3600),T.permN,T.late,Math.round(T.lateS/60),T.early,Math.round(T.earlyS/60),T.brk,Math.round(T.brkS/60),T.leave,T.onLeave,e.vg?(e.vg.name||'')+(e.vg.id?' ('+e.vg.id+')':''):'',e.cfg.start+'–'+e.cfg.end]);
+    for(const m of months(list,shift))Mo.push([e.name,m.mk,isFinite(m.pct)?r1(m.pct*100):'',r1(m.req/3600),r1(m.cnt/3600),r1(m.exc/3600),r1(m.def/3600),m.tot,m.pres,m.abs,m.miss,Math.round(m.late/60),Math.round(m.early/60),Math.round(m.brk/60),m.leave]);
     for(const d of list)Dy.push([e.name,d.k,TXT.en.days[d.dow],d.first!=null?clock(d.first):'',d.last!=null?clock(d.last):'',Math.round(d.worked/60),d.tags.map(g=>g[0]==='perm'?'Permission '+clock(g[1])+'–'+clock(g[2]):TXT.en.tg[g[0]]+(['late','early','brk'].includes(g[0])?Math.round(g[1]/60)+'m':g[0]==='leave'&&g[1]?' · '+g[1]:'')).join(', ')||'OK'])}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(S),'Summary');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(Mo),'Monthly');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(Dy),'Daily');
   if(perm.length){const Pm=[['ID','Name','Type','Date','From','To','Minutes','Note','Matched employee','Excused that day (min)']];
@@ -755,3 +757,4 @@ document.addEventListener('drop',ev=>{const f=[...(ev.dataTransfer?.files||[])];
 setLang(lang);
 }
 </script></body></html>
+
